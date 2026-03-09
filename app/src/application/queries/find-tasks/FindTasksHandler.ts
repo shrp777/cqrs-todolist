@@ -2,12 +2,12 @@ import type {
   TaskQueryRepository,
   TaskView
 } from "@domain/repositories/TaskQueryRepository";
-import { GetTasksQuery } from "@application/queries/get-tasks/GetTasksQuery";
+import { FindTasksQuery } from "@application/queries/find-tasks/FindTasksQuery";
 
-export class GetTasksHandler {
+export class FindTasksHandler {
   constructor(private readonly repository: TaskQueryRepository) {}
 
-  async execute(_: GetTasksQuery): Promise<TaskView[]> {
+  async execute(_: FindTasksQuery): Promise<TaskView[]> {
     return this.repository.findAll();
   }
 }

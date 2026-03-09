@@ -8,7 +8,7 @@ http:
   url: "{{host}}/tasks/:id/complete"
   params:
     - name: id
-      value: 019cd44e-ad44-7000-8304-4d45d580c67a
+      value: "{{taskId}}"
       type: path
   auth: inherit
 
@@ -17,3 +17,6 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+
+tests: |-
+  expect(res.status).to.equal(204);

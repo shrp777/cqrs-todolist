@@ -8,7 +8,7 @@ http:
   url: "{{host}}/tasks/:id"
   params:
     - name: id
-      value: 019cd3ed-e976-7000-abbe-abf9a083cfdd
+      value: "{{taskId}}"
       type: path
   auth: inherit
 
@@ -17,3 +17,10 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+
+tests: |-
+  expect(res.status).to.equal(200);
+  expect(res.body.id).to.equal(bru.getVar("taskId"));
+  expect(res.body.title).to.be.a("string");
+  expect(res.body.status).to.be.oneOf(["TODO", "DONE"]);
+  expect(res.body.createdAt).to.be.a("string");

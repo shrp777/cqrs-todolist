@@ -1,10 +1,7 @@
 import { Task } from "@domain/entities/Task";
 import type { TaskCommandRepository } from "@domain/repositories/TaskCommandRepository";
 import { CreateTaskCommand } from "@application/commands/create-task/CreateTaskCommand";
-
-export interface CreateTaskResult {
-  id: string;
-}
+import { CreateTaskResult } from "./CreateTaskResult";
 
 export class CreateTaskHandler {
   constructor(private readonly repository: TaskCommandRepository) {}

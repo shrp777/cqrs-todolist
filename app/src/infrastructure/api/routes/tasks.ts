@@ -3,18 +3,10 @@ import { z } from "zod";
 import { CreateTaskCommand } from "@application/commands/create-task/CreateTaskCommand";
 import { CompleteTaskCommand } from "@application/commands/complete-task/CompleteTaskCommand";
 import { DeleteTaskCommand } from "@application/commands/delete-task/DeleteTaskCommand";
-import { GetTaskByIdQuery } from "@application/queries/get-task-by-id/GetTaskByIdHandlerQuery";
-import { GetTasksQuery } from "@application/queries/get-tasks/GetTasksQuery";
+import { FindTaskByIdQuery } from "@application/queries/find-task-by-id/FindTaskByIdQuery";
+import { FindTasksQuery } from "@application/queries/find-tasks/FindTasksQuery";
 import { HTTPException } from "hono/http-exception";
-import { CreateTaskHandler } from "@application/commands/create-task/CreateTaskHandler";
-import { CompleteTaskHandler } from "@application/commands/complete-task/CompleteTaskHandler";
-import { DeleteTaskHandler } from "@application/commands/delete-task/DeleteTaskHandler";
-import { GetTaskByIdHandler } from "@application/queries/get-task-by-id/GetTaskByIdHandler";
-import { GetTasksHandler } from "@application/queries/get-tasks/GetTasksHandler";
-import { appDataSource } from "@infrastructure/config/data-source";
-import { TaskORMEntity } from "@infrastructure/persistence/typeorm/entities/TaskORMEntity";
-import { TypeORMTaskCommandRepository } from "@infrastructure/persistence/typeorm/repositories/TypeORMTaskCommandRepository";
-import { TypeORMTaskQueryRepository } from "@infrastructure/persistence/typeorm/repositories/TypeORMTaskQueryRepository";
+import { container } from "@infrastructure/config/container";
 
 const createTaskSchema = z.object({
   title: z.string().min(1),
@@ -23,15 +15,13 @@ const createTaskSchema = z.object({
 
 export const tasksRouter = new Hono();
 
-const taskRepository = appDataSource.getRepository(TaskORMEntity);
-const commandRepository = new TypeORMTaskCommandRepository(taskRepository);
-const queryRepository = new TypeORMTaskQueryRepository(taskRepository);
-
-const createTaskHandler = new CreateTaskHandler(commandRepository);
-const completeTaskHandler = new CompleteTaskHandler(commandRepository);
-const deleteTaskHandler = new DeleteTaskHandler(commandRepository);
-const getTaskByIdHandler = new GetTaskByIdHandler(queryRepository);
-const listTasksHandler = new GetTasksHandler(queryRepository);
+const {
+  createTaskHandler,
+  completeTaskHandler,
+  deleteTaskHandler,
+  findTaskByIdHandler,
+  findTasksHandler
+} = container;
 
 tasksRouter.post("/", async (c) => {
   const body = await c.req.json();
@@ -61,8 +51,8 @@ tasksRouter.delete("/:id", async (c) => {
 });
 
 tasksRouter.get("/:id", async (c) => {
-  const task = await getTaskByIdHandler.execute(
-    new GetTaskByIdQuery(c.req.param("id"))
+  const task = await findTaskByIdHandler.execute(
+    new FindTaskByIdQuery(c.req.param("id"))
   );
 
   if (!task) {
@@ -73,6 +63,6 @@ tasksRouter.get("/:id", async (c) => {
 });
 
 tasksRouter.get("/", async (c) => {
-  const tasks = await listTasksHandler.execute(new GetTasksQuery());
+  const tasks = await findTasksHandler.execute(new FindTasksQuery());
   return c.json(tasks);
 });

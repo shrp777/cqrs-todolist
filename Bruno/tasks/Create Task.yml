@@ -20,3 +20,11 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+
+script:
+  res: |-
+    bru.setVar("taskId", res.body.id);
+
+tests: |-
+  expect(res.status).to.equal(201);
+  expect(res.body.id).to.be.a("string").and.not.empty;

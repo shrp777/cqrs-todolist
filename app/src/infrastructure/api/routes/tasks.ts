@@ -33,7 +33,7 @@ const deleteTaskHandler = new DeleteTaskHandler(commandRepository);
 const getTaskByIdHandler = new GetTaskByIdHandler(queryRepository);
 const listTasksHandler = new GetTasksHandler(queryRepository);
 
-tasksRouter.post("/tasks", async (c) => {
+tasksRouter.post("/", async (c) => {
   const body = await c.req.json();
   const parsed = createTaskSchema.safeParse(body);
 
@@ -48,19 +48,19 @@ tasksRouter.post("/tasks", async (c) => {
   return c.json(result, 201);
 });
 
-tasksRouter.patch("/tasks/:id/complete", async (c) => {
+tasksRouter.patch("/:id/complete", async (c) => {
   await completeTaskHandler.execute(new CompleteTaskCommand(c.req.param("id")));
 
   return c.body(null, 204);
 });
 
-tasksRouter.delete("/tasks/:id", async (c) => {
+tasksRouter.delete("/:id", async (c) => {
   await deleteTaskHandler.execute(new DeleteTaskCommand(c.req.param("id")));
 
   return c.body(null, 204);
 });
 
-tasksRouter.get("/tasks/:id", async (c) => {
+tasksRouter.get("/:id", async (c) => {
   const task = await getTaskByIdHandler.execute(
     new GetTaskByIdQuery(c.req.param("id"))
   );
@@ -72,7 +72,7 @@ tasksRouter.get("/tasks/:id", async (c) => {
   return c.json(task);
 });
 
-tasksRouter.get("/tasks", async (c) => {
+tasksRouter.get("/", async (c) => {
   const tasks = await listTasksHandler.execute(new GetTasksQuery());
   return c.json(tasks);
 });

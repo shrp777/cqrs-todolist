@@ -1,10 +1,10 @@
 import { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { FindTaskByIdQuery } from "@application/queries/find-task-by-id/FindTaskByIdQuery";
-import { FindTaskByIdHandler } from "@application/queries/find-task-by-id/FindTaskByIdHandler";
+import { IFindTaskByIdHandler } from "@application/queries/find-task-by-id/IFindTaskByIdHandler";
 
 export class FindTaskByIdController {
-  constructor(private readonly handler: FindTaskByIdHandler) {}
+  constructor(private readonly handler: IFindTaskByIdHandler) {}
 
   async handle(c: Context): Promise<Response> {
     const task = await this.handler.execute(

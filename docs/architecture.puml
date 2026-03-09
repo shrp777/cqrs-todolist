@@ -1,0 +1,175 @@
+@startuml CQRS Architecture
+
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam nodesep 60
+skinparam ranksep 80
+
+' ──────────────────────────────────────────
+' DOMAIN
+' ──────────────────────────────────────────
+package "domain" #FEFEFE {
+
+  package "entities" {
+    class Task {
+      +id: string
+      +title: string
+      +content: string | null
+      +status: TaskStatus
+      +createdAt: Date
+      +updatedAt: Date
+      +completedAt: Date | null
+      --
+      +{static} create(params): Task
+      +complete(): void
+      +rename(title): void
+    }
+  }
+
+  package "types" {
+    enum TaskStatus {
+      TODO
+      DONE
+    }
+  }
+
+  package "repositories" {
+    interface TaskCommandRepository {
+      +save(task: Task): Promise<void>
+      +findById(id): Promise<Task | null>
+      +delete(id): Promise<void>
+    }
+
+    interface TaskQueryRepository {
+      +findById(id): Promise<TaskView | null>
+      +findAll(): Promise<TaskView[]>
+    }
+
+    interface TaskView {
+      +id: string
+      +title: string
+      +content: string | null
+      +status: TaskStatus
+      +createdAt: string
+      +updatedAt: string
+      +completedAt: string | null
+    }
+  }
+
+  Task --> TaskStatus
+  TaskCommandRepository ..> Task
+  TaskQueryRepository ..> TaskView
+  TaskView --> TaskStatus
+}
+
+' ──────────────────────────────────────────
+' APPLICATION
+' ──────────────────────────────────────────
+package "application" #F0F8FF {
+
+  package "commands" {
+    interface ICreateTaskHandler {
+      +execute(command): Promise<CreateTaskResult>
+    }
+    class CreateTaskHandler implements ICreateTaskHandler
+
+    interface ICompleteTaskHandler {
+      +execute(command): Promise<void>
+    }
+    class CompleteTaskHandler implements ICompleteTaskHandler
+
+    interface IDeleteTaskHandler {
+      +execute(command): Promise<void>
+    }
+    class DeleteTaskHandler implements IDeleteTaskHandler
+  }
+
+  package "queries" {
+    interface IFindTaskByIdHandler {
+      +execute(query): Promise<TaskView | null>
+    }
+    class FindTaskByIdHandler implements IFindTaskByIdHandler
+
+    interface IFindTasksHandler {
+      +execute(query): Promise<TaskView[]>
+    }
+    class FindTasksHandler implements IFindTasksHandler
+  }
+
+  CreateTaskHandler --> TaskCommandRepository
+  CompleteTaskHandler --> TaskCommandRepository
+  DeleteTaskHandler --> TaskCommandRepository
+  FindTaskByIdHandler --> TaskQueryRepository
+  FindTasksHandler --> TaskQueryRepository
+}
+
+' ──────────────────────────────────────────
+' INFRASTRUCTURE
+' ──────────────────────────────────────────
+package "infrastructure" #FFF8F0 {
+
+  package "persistence" {
+    class TaskORMEntity {
+      +id: string
+      +title: string
+      +content: string | null
+      +status: TaskStatus
+      +createdAt: Date
+      +updatedAt: Date
+      +completedAt: Date | null
+    }
+
+    class TypeORMTaskCommandRepository implements TaskCommandRepository
+    class TypeORMTaskQueryRepository implements TaskQueryRepository
+
+    TypeORMTaskCommandRepository --> TaskORMEntity
+    TypeORMTaskQueryRepository --> TaskORMEntity
+  }
+
+  package "api" {
+    package "controllers" {
+      class CreateTaskController
+      class CompleteTaskController
+      class DeleteTaskController
+      class FindTaskByIdController
+      class FindTasksController
+    }
+
+    class tasksRouter
+    class app
+
+    tasksRouter --> CreateTaskController
+    tasksRouter --> CompleteTaskController
+    tasksRouter --> DeleteTaskController
+    tasksRouter --> FindTaskByIdController
+    tasksRouter --> FindTasksController
+
+    app --> tasksRouter
+  }
+
+  package "config" {
+    class container
+    class appDataSource
+  }
+
+  container --> TypeORMTaskCommandRepository
+  container --> TypeORMTaskQueryRepository
+  container --> CreateTaskController
+  container --> CompleteTaskController
+  container --> DeleteTaskController
+  container --> FindTaskByIdController
+  container --> FindTasksController
+
+  appDataSource --> TaskORMEntity
+}
+
+' ──────────────────────────────────────────
+' CONTROLLERS → PORTS ENTRANTS
+' ──────────────────────────────────────────
+CreateTaskController --> ICreateTaskHandler
+CompleteTaskController --> ICompleteTaskHandler
+DeleteTaskController --> IDeleteTaskHandler
+FindTaskByIdController --> IFindTaskByIdHandler
+FindTasksController --> IFindTasksHandler
+
+@enduml

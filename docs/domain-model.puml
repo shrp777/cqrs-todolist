@@ -1,0 +1,112 @@
+@startuml Domain Model
+
+skinparam packageStyle rectangle
+skinparam linetype ortho
+skinparam nodesep 60
+skinparam ranksep 60
+
+skinparam class {
+  BackgroundColor White
+  BorderColor #555555
+  HeaderBackgroundColor #DDEEFF
+}
+
+skinparam enum {
+  BackgroundColor White
+  BorderColor #555555
+  HeaderBackgroundColor #DDEECC
+}
+
+skinparam interface {
+  BackgroundColor White
+  BorderColor #555555
+  HeaderBackgroundColor #FFEEDD
+}
+
+' ──────────────────────────────────────────
+' ENTITIES
+' ──────────────────────────────────────────
+class Task << (E,#DDEEFF) Entity >> {
+  +id: string
+  +title: string
+  +content: string | null
+  +status: TaskStatus
+  +createdAt: Date
+  +updatedAt: Date
+  +completedAt: Date | null
+  --
+  +{static} create(params): Task
+  +complete(): void
+  +rename(title: string): void
+}
+
+' ──────────────────────────────────────────
+' VALUE OBJECTS / TYPES
+' ──────────────────────────────────────────
+enum TaskStatus << (T,#DDEECC) >> {
+  TODO
+  DONE
+}
+
+' ──────────────────────────────────────────
+' READ MODEL
+' ──────────────────────────────────────────
+class TaskView << (V,#FFF0DD) Read Model >> {
+  +id: string
+  +title: string
+  +content: string | null
+  +status: TaskStatus
+  +createdAt: string
+  +updatedAt: string
+  +completedAt: string | null
+}
+
+' ──────────────────────────────────────────
+' REPOSITORY INTERFACES (ports sortants)
+' ──────────────────────────────────────────
+interface TaskCommandRepository << (P,#FFEEDD) Port >> {
+  +save(task: Task): Promise<void>
+  +findById(id: string): Promise<Task | null>
+  +delete(id: string): Promise<void>
+}
+
+interface TaskQueryRepository << (P,#FFEEDD) Port >> {
+  +findById(id: string): Promise<TaskView | null>
+  +findAll(): Promise<TaskView[]>
+}
+
+' ──────────────────────────────────────────
+' RELATIONS
+' ──────────────────────────────────────────
+Task "1" --> "1" TaskStatus : status
+
+TaskCommandRepository ..> Task : manipule
+TaskQueryRepository ..> TaskView : retourne
+
+TaskView --> TaskStatus : status
+
+note top of Task
+  Agrégat racine
+  Règles métier encapsulées
+  dans les méthodes
+end note
+
+note right of TaskCommandRepository
+  Port sortant (écriture)
+  Implémenté par
+  TypeORMTaskCommandRepository
+end note
+
+note right of TaskQueryRepository
+  Port sortant (lecture)
+  Implémenté par
+  TypeORMTaskQueryRepository
+end note
+
+note bottom of TaskView
+  Projection du modèle de lecture
+  Retourne des dates en ISO string
+  pour la sérialisation HTTP
+end note
+
+@enduml

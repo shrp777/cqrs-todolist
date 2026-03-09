@@ -1,7 +1,8 @@
 import type { TaskCommandRepository } from "@domain/repositories/TaskCommandRepository";
 import { DeleteTaskCommand } from "@application/commands/delete-task/DeleteTaskCommand";
+import { IDeleteTaskHandler } from "@application/commands/delete-task/IDeleteTaskHandler";
 
-export class DeleteTaskHandler {
+export class DeleteTaskHandler implements IDeleteTaskHandler {
   constructor(private readonly repository: TaskCommandRepository) {}
 
   async execute(command: DeleteTaskCommand): Promise<void> {

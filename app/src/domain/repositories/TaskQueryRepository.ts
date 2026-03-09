@@ -4,3 +4,4 @@ export interface TaskQueryRepository {
   findById(id: string): Promise<TaskView | null>;
   findAll(): Promise<TaskView[]>;
 }
+export { TaskView };

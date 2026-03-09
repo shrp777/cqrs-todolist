@@ -1,0 +1,19 @@
+info:
+  name: Update Task status by id
+  type: http
+  seq: 4
+
+http:
+  method: PATCH
+  url: "{{host}}/tasks/:id/complete"
+  params:
+    - name: id
+      value: 019cd44e-ad44-7000-8304-4d45d580c67a
+      type: path
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

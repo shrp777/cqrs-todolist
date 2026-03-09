@@ -1,12 +1,11 @@
 import { Context } from "hono";
-import { CompleteTaskCommand } from "@application/commands/complete-task/CompleteTaskCommand";
-import { ICompleteTaskHandler } from "@application/commands/complete-task/ICompleteTaskHandler";
+import { ITaskService } from "@application/services/ITaskService";
 
 export class CompleteTaskController {
-  constructor(private readonly handler: ICompleteTaskHandler) {}
+  constructor(private readonly service: ITaskService) {}
 
   async handle(c: Context): Promise<Response> {
-    await this.handler.execute(new CompleteTaskCommand(c.req.param("id")!));
+    await this.service.completeTask(c.req.param("id")!);
 
     return c.body(null, 204);
   }

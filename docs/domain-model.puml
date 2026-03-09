@@ -62,17 +62,13 @@ class TaskView << (V,#FFF0DD) Read Model >> {
 }
 
 ' ──────────────────────────────────────────
-' REPOSITORY INTERFACES (ports sortants)
+' REPOSITORY INTERFACE (port sortant)
 ' ──────────────────────────────────────────
-interface TaskCommandRepository << (P,#FFEEDD) Port >> {
+interface TaskRepository << (P,#FFEEDD) Port >> {
   +save(task: Task): Promise<void>
   +findById(id: string): Promise<Task | null>
+  +findAll(): Promise<Task[]>
   +delete(id: string): Promise<void>
-}
-
-interface TaskQueryRepository << (P,#FFEEDD) Port >> {
-  +findById(id: string): Promise<TaskView | null>
-  +findAll(): Promise<TaskView[]>
 }
 
 ' ──────────────────────────────────────────
@@ -80,8 +76,7 @@ interface TaskQueryRepository << (P,#FFEEDD) Port >> {
 ' ──────────────────────────────────────────
 Task "1" --> "1" TaskStatus : status
 
-TaskCommandRepository ..> Task : manipule
-TaskQueryRepository ..> TaskView : retourne
+TaskRepository ..> Task : manipule
 
 TaskView --> TaskStatus : status
 
@@ -91,20 +86,15 @@ note top of Task
   dans les méthodes
 end note
 
-note right of TaskCommandRepository
-  Port sortant (écriture)
+note right of TaskRepository
+  Port sortant unique (lecture + écriture)
   Implémenté par
-  TypeORMTaskCommandRepository
-end note
-
-note right of TaskQueryRepository
-  Port sortant (lecture)
-  Implémenté par
-  TypeORMTaskQueryRepository
+  TypeORMTaskRepository
 end note
 
 note bottom of TaskView
-  Projection du modèle de lecture
+  DTO de lecture
+  Produit par TaskService
   Retourne des dates en ISO string
   pour la sérialisation HTTP
 end note

@@ -1,7 +1,8 @@
 import type { Task } from "@domain/entities/Task";
 
-export interface TaskCommandRepository {
+export interface TaskRepository {
   save(task: Task): Promise<void>;
   findById(id: string): Promise<Task | null>;
+  findAll(): Promise<Task[]>;
   delete(id: string): Promise<void>;
 }

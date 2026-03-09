@@ -1,9 +1,9 @@
 import type { Repository } from "typeorm";
 import { Task } from "@domain/entities/Task";
-import type { TaskCommandRepository } from "@domain/repositories/TaskCommandRepository";
+import type { TaskRepository } from "@domain/repositories/TaskRepository";
 import { TaskORMEntity } from "@infrastructure/persistence/typeorm/entities/TaskORMEntity";
 
-export class TypeORMTaskCommandRepository implements TaskCommandRepository {
+export class TypeORMTaskRepository implements TaskRepository {
   constructor(private readonly repository: Repository<TaskORMEntity>) {}
 
   async save(task: Task): Promise<void> {
@@ -35,6 +35,25 @@ export class TypeORMTaskCommandRepository implements TaskCommandRepository {
       entity.createdAt,
       entity.updatedAt,
       entity.completedAt
+    );
+  }
+
+  async findAll(): Promise<Task[]> {
+    const entities = await this.repository.find({
+      order: { createdAt: "DESC" }
+    });
+
+    return entities.map(
+      (entity) =>
+        new Task(
+          entity.id,
+          entity.title,
+          entity.content,
+          entity.status,
+          entity.createdAt,
+          entity.updatedAt,
+          entity.completedAt
+        )
     );
   }
 

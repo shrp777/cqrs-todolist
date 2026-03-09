@@ -1,4 +1,4 @@
-@startuml CQRS Architecture
+@startuml Architecture
 
 skinparam packageStyle rectangle
 skinparam linetype ortho
@@ -34,15 +34,11 @@ package "domain" #FEFEFE {
   }
 
   package "repositories" {
-    interface TaskCommandRepository {
+    interface TaskRepository {
       +save(task: Task): Promise<void>
       +findById(id): Promise<Task | null>
+      +findAll(): Promise<Task[]>
       +delete(id): Promise<void>
-    }
-
-    interface TaskQueryRepository {
-      +findById(id): Promise<TaskView | null>
-      +findAll(): Promise<TaskView[]>
     }
 
     interface TaskView {
@@ -57,8 +53,7 @@ package "domain" #FEFEFE {
   }
 
   Task --> TaskStatus
-  TaskCommandRepository ..> Task
-  TaskQueryRepository ..> TaskView
+  TaskRepository ..> Task
   TaskView --> TaskStatus
 }
 
@@ -67,40 +62,20 @@ package "domain" #FEFEFE {
 ' ──────────────────────────────────────────
 package "application" #F0F8FF {
 
-  package "commands" {
-    interface ICreateTaskHandler {
-      +execute(command): Promise<CreateTaskResult>
+  package "services" {
+    interface ITaskService {
+      +createTask(title, content?): Promise<{id}>
+      +completeTask(id): Promise<void>
+      +deleteTask(id): Promise<void>
+      +findTaskById(id): Promise<TaskView | null>
+      +findTasks(): Promise<TaskView[]>
     }
-    class CreateTaskHandler implements ICreateTaskHandler
 
-    interface ICompleteTaskHandler {
-      +execute(command): Promise<void>
-    }
-    class CompleteTaskHandler implements ICompleteTaskHandler
-
-    interface IDeleteTaskHandler {
-      +execute(command): Promise<void>
-    }
-    class DeleteTaskHandler implements IDeleteTaskHandler
+    class TaskService implements ITaskService
   }
 
-  package "queries" {
-    interface IFindTaskByIdHandler {
-      +execute(query): Promise<TaskView | null>
-    }
-    class FindTaskByIdHandler implements IFindTaskByIdHandler
-
-    interface IFindTasksHandler {
-      +execute(query): Promise<TaskView[]>
-    }
-    class FindTasksHandler implements IFindTasksHandler
-  }
-
-  CreateTaskHandler --> TaskCommandRepository
-  CompleteTaskHandler --> TaskCommandRepository
-  DeleteTaskHandler --> TaskCommandRepository
-  FindTaskByIdHandler --> TaskQueryRepository
-  FindTasksHandler --> TaskQueryRepository
+  TaskService --> TaskRepository
+  TaskService ..> TaskView
 }
 
 ' ──────────────────────────────────────────
@@ -119,11 +94,9 @@ package "infrastructure" #FFF8F0 {
       +completedAt: Date | null
     }
 
-    class TypeORMTaskCommandRepository implements TaskCommandRepository
-    class TypeORMTaskQueryRepository implements TaskQueryRepository
+    class TypeORMTaskRepository implements TaskRepository
 
-    TypeORMTaskCommandRepository --> TaskORMEntity
-    TypeORMTaskQueryRepository --> TaskORMEntity
+    TypeORMTaskRepository --> TaskORMEntity
   }
 
   package "api" {
@@ -152,8 +125,7 @@ package "infrastructure" #FFF8F0 {
     class appDataSource
   }
 
-  container --> TypeORMTaskCommandRepository
-  container --> TypeORMTaskQueryRepository
+  container --> TypeORMTaskRepository
   container --> CreateTaskController
   container --> CompleteTaskController
   container --> DeleteTaskController
@@ -164,12 +136,12 @@ package "infrastructure" #FFF8F0 {
 }
 
 ' ──────────────────────────────────────────
-' CONTROLLERS → PORTS ENTRANTS
+' CONTROLLERS → PORT ENTRANT
 ' ──────────────────────────────────────────
-CreateTaskController --> ICreateTaskHandler
-CompleteTaskController --> ICompleteTaskHandler
-DeleteTaskController --> IDeleteTaskHandler
-FindTaskByIdController --> IFindTaskByIdHandler
-FindTasksController --> IFindTasksHandler
+CreateTaskController --> ITaskService
+CompleteTaskController --> ITaskService
+DeleteTaskController --> ITaskService
+FindTaskByIdController --> ITaskService
+FindTasksController --> ITaskService
 
 @enduml

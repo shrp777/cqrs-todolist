@@ -1,12 +1,11 @@
 import { Context } from "hono";
-import { FindTasksQuery } from "@application/queries/find-tasks/FindTasksQuery";
-import { IFindTasksHandler } from "@application/queries/find-tasks/IFindTasksHandler";
+import { ITaskService } from "@application/services/ITaskService";
 
 export class FindTasksController {
-  constructor(private readonly handler: IFindTasksHandler) {}
+  constructor(private readonly service: ITaskService) {}
 
   async handle(c: Context): Promise<Response> {
-    const tasks = await this.handler.execute(new FindTasksQuery());
+    const tasks = await this.service.findTasks();
 
     return c.json({ success: true, data: tasks });
   }

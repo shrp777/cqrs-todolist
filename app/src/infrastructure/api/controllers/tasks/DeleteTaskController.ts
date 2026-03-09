@@ -1,12 +1,11 @@
 import { Context } from "hono";
-import { DeleteTaskCommand } from "@application/commands/delete-task/DeleteTaskCommand";
-import { IDeleteTaskHandler } from "@application/commands/delete-task/IDeleteTaskHandler";
+import { ITaskService } from "@application/services/ITaskService";
 
 export class DeleteTaskController {
-  constructor(private readonly handler: IDeleteTaskHandler) {}
+  constructor(private readonly service: ITaskService) {}
 
   async handle(c: Context): Promise<Response> {
-    await this.handler.execute(new DeleteTaskCommand(c.req.param("id")!));
+    await this.service.deleteTask(c.req.param("id")!);
 
     return c.body(null, 204);
   }

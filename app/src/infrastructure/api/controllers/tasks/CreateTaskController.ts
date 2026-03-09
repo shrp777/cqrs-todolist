@@ -24,6 +24,6 @@ export class CreateTaskController {
       new CreateTaskCommand(parsed.data.title, parsed.data.content)
     );
 
-    return c.json(result, 201);
+    return c.json({ success: true, data: result }, 201);
   }
 }

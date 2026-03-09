@@ -9,4 +9,4 @@ COPY src ./src
 
 EXPOSE 3000
 #CMD ["bun", "start"]
-CMD ["bun", "dev"]
+CMD ["bun", "run", "dev"]

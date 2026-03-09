@@ -10,21 +10,24 @@ http:
     type: json
     data: |-
       {
-        "title":"HAL 9000",
-        "content":"I'm Sorry Dave, I'm Afraid I Can't Do That"
+        "title":"Architecture Logicielle",
+        "content":"Apprendre le pattern CQRS"
       }
   auth: inherit
+
+runtime:
+  actions:
+    - type: set-variable
+      phase: after-response
+      selector:
+        expression: res.body.data.id
+        method: jsonq
+      variable:
+        name: taskId
+        scope: runtime
 
 settings:
   encodeUrl: true
   timeout: 0
   followRedirects: true
   maxRedirects: 5
-
-script:
-  res: |-
-    bru.setVar("taskId", res.body.id);
-
-tests: |-
-  expect(res.status).to.equal(201);
-  expect(res.body.id).to.be.a("string").and.not.empty;

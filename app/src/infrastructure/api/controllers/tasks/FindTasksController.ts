@@ -8,6 +8,6 @@ export class FindTasksController {
   async handle(c: Context): Promise<Response> {
     const tasks = await this.handler.execute(new FindTasksQuery());
 
-    return c.json(tasks);
+    return c.json({ success: true, data: tasks });
   }
 }

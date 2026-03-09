@@ -6,7 +6,8 @@ homeRouter.get("/", (c: Context) => {
   return c.json(
     {
       success: true,
-      message: process.env.API_NAME
+      message: process.env.API_NAME,
+      version: process.env.API_VERSION
     },
     200
   );

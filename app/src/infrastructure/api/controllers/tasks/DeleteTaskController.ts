@@ -6,7 +6,7 @@ export class DeleteTaskController {
   constructor(private readonly handler: IDeleteTaskHandler) {}
 
   async handle(c: Context): Promise<Response> {
-    await this.handler.execute(new DeleteTaskCommand(c.req.param("id")));
+    await this.handler.execute(new DeleteTaskCommand(c.req.param("id")!));
 
     return c.body(null, 204);
   }

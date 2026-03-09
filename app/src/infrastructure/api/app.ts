@@ -4,11 +4,12 @@ import { tasksRouter } from "@infrastructure/api/routes/tasks";
 import { HTTPException } from "hono/http-exception";
 
 export const app = new Hono();
+
 app.route("/", homeRouter);
 app.route("/tasks", tasksRouter);
 
 app.notFound((c) => {
-  return c.json({ success: false, error: "Not found" }, 404);
+  return c.json({ success: false, error: "Not Found" }, 404);
 });
 
 app.onError((err, c) => {

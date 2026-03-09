@@ -4,6 +4,8 @@ services:
   app:
     container_name: app
     build: ./app
+    volumes:
+      - ./app:/app
     ports:
       - "3000:3000"
     env_file:

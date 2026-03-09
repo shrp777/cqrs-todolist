@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "author": "Alexandre Leroux (alex@shrp.dev",
   "scripts": {
-    "dev": "bun run --hot src/index.ts",
+    "dev": "bun run --watch src/index.ts",
     "start": "bun src/index.ts"
   },
   "dependencies": {

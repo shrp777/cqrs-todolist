@@ -8,13 +8,13 @@ export class FindTaskByIdController {
 
   async handle(c: Context): Promise<Response> {
     const task = await this.handler.execute(
-      new FindTaskByIdQuery(c.req.param("id"))
+      new FindTaskByIdQuery(c.req.param("id")!)
     );
 
     if (!task) {
       throw new HTTPException(404, { message: "Task not found." });
     }
 
-    return c.json(task);
+    return c.json({ success: true, data: task });
   }
 }

@@ -1,3 +1,4 @@
+import type { TaskStatus } from "@domain/types/TaskStatus";
 import { Column, Entity, PrimaryColumn } from "typeorm";
 
 @Entity({ name: "tasks" })
@@ -12,7 +13,7 @@ export class TaskORMEntity {
   content!: string | null;
 
   @Column("varchar", { length: 20 })
-  status!: "PENDING" | "COMPLETED";
+  status!: TaskStatus;
 
   @Column("datetime")
   createdAt!: Date;

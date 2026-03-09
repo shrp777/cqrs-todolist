@@ -1,7 +1,7 @@
 import { serve } from "bun";
 
-import { appDataSource } from "./infrastructure/config/data-source";
-import { app } from "./app";
+import { appDataSource } from "@infrastructure/config/data-source";
+import { app } from "@infrastructure/api/app";
 
 async function bootstrap() {
   await appDataSource.initialize();

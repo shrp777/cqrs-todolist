@@ -1,0 +1,23 @@
+### Health
+GET http://localhost:3000/health
+
+### Create task
+POST http://localhost:3000/tasks
+Content-Type: application/json
+
+{
+  "title": "Préparer un TD sur CQRS",
+  "description": "Version simple pour étudiants"
+}
+
+### List tasks
+GET http://localhost:3000/tasks
+
+### Get task by id
+GET http://localhost:3000/tasks/REPLACE_WITH_ID
+
+### Complete task
+PATCH http://localhost:3000/tasks/REPLACE_WITH_ID/complete
+
+### Delete task
+DELETE http://localhost:3000/tasks/REPLACE_WITH_ID

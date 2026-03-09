@@ -1,0 +1,19 @@
+{
+  "name": "todolist-api",
+  "version": "1.0.0",
+  "author": "Alexandre Leroux (alex@shrp.dev",
+  "scripts": {
+    "dev": "bun run --hot src/index.ts",
+    "start": "bun src/index.ts"
+  },
+  "dependencies": {
+    "hono": "^4.7.2",
+    "mysql2": "3.19.1",
+    "reflect-metadata": "^0.2.2",
+    "typeorm": "^0.3.24",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  }
+}

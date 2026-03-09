@@ -1,0 +1,39 @@
+name: todolist
+
+services:
+  app:
+    container_name: app
+    build: ./app
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./app/.env
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - todolist
+
+  db:
+    container_name: db
+    image: mariadb
+    env_file:
+      - ./db/.env
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - todolist
+
+volumes:
+  mariadb_data:
+
+networks:
+  todolist:
+    driver: bridge
